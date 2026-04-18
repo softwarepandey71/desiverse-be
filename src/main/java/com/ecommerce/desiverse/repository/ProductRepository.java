@@ -1,0 +1,17 @@
+package com.ecommerce.desiverse.repository;
+
+import com.ecommerce.desiverse.entity.Product;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface ProductRepository extends JpaRepository<Product, Long> {
+
+    List<Product> findByApprovedTrue();
+
+    List<Product> findByVendorEmail(String email);
+
+    long countByApprovedTrue();
+    long countByApprovedFalse();
+    List<Product> findTop5ByOrderByIdDesc();
+}
