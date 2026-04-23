@@ -14,4 +14,5 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     long countByApprovedTrue();
     long countByApprovedFalse();
     List<Product> findTop5ByOrderByIdDesc();
+    List<Product> findByCategory(String category);
 }

@@ -63,6 +63,9 @@ public class SecurityConfig {
                         .hasRole("ADMIN")
                         .requestMatchers("/orders/**").hasAnyRole("USER","ADMIN")
 
+                        .requestMatchers("/api/wishlist/**").permitAll() // ✅ allow wishlist
+                        .requestMatchers("/api/**").permitAll()
+
                         .anyRequest().authenticated()
                 )
 

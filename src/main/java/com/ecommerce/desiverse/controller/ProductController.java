@@ -15,7 +15,7 @@ public class ProductController {
 
     private final ProductRepository productRepository;
 
-    // ✅ Add product (Vendor)
+    // ✅ Add product (Vendor/Admin)
     @PostMapping
     public Product addProduct(@RequestBody Product product, Authentication auth) {
 
@@ -44,5 +44,10 @@ public class ProductController {
         Product product = productRepository.findById(id).orElseThrow();
         product.setApproved(true);
         return productRepository.save(product);
+    }
+
+    @GetMapping("/related")
+    public List<Product> related(@RequestParam String category) {
+        return productRepository.findByCategory(category);
     }
 }
