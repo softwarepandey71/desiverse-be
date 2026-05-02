@@ -1,12 +1,17 @@
 package com.ecommerce.desiverse.controller;
 
 import com.ecommerce.desiverse.entity.Product;
+import com.ecommerce.desiverse.entity.User;
 import com.ecommerce.desiverse.repository.ProductRepository;
+import com.ecommerce.desiverse.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/products")
@@ -14,15 +19,19 @@ import java.util.List;
 public class ProductController {
 
     private final ProductRepository productRepository;
+    @Autowired
+    private UserRepository userRepository;
 
     // ✅ Add product (Vendor/Admin)
     @PostMapping
-    public Product addProduct(@RequestBody Product product, Authentication auth) {
+    public Product add(@RequestBody Product product, Principal principal) {
 
-        String email = auth.getName();
+        String email = principal.getName();  // JWT se user
 
-        product.setVendorEmail(email);
-        product.setApproved(false); // admin approve karega
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        product.setVendorId(user.getId());
 
         return productRepository.save(product);
     }
@@ -49,5 +58,16 @@ public class ProductController {
     @GetMapping("/related")
     public List<Product> related(@RequestParam String category) {
         return productRepository.findByCategory(category);
+    }
+
+    @GetMapping("/vendor")
+    public List<Product> getVendorProducts(Principal principal) {
+
+        String email = principal.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return productRepository.findByVendorId(user.getId());
     }
 }

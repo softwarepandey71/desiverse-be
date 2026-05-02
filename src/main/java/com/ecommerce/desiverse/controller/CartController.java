@@ -15,13 +15,31 @@ public class CartController {
     @Autowired
     private CartService service;
 
-    @PostMapping
-    public CartItem add(@RequestBody CartItem item) {
-        return service.add(item);
+    // ➕ ADD
+    @PostMapping("/add")
+    public CartItem add(@RequestParam Long userId,
+                        @RequestParam Long productId) {
+        return service.add(userId, productId);
     }
 
+    // 📦 GET
     @GetMapping("/{userId}")
     public List<CartItem> get(@PathVariable Long userId) {
-        return service.getByUser(userId);
+        return service.getCart(userId);
+    }
+
+    // 🔁 UPDATE QTY
+    @PutMapping("/update")
+    public CartItem update(@RequestParam Long userId,
+                           @RequestParam Long productId,
+                           @RequestParam int qty) {
+        return service.updateQty(userId, productId, qty);
+    }
+
+    // ❌ REMOVE
+    @DeleteMapping("/remove")
+    public void remove(@RequestParam Long userId,
+                       @RequestParam Long productId) {
+        service.remove(userId, productId);
     }
 }

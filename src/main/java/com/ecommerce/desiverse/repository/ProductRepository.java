@@ -10,9 +10,11 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByApprovedTrue();
 
     List<Product> findByVendorEmail(String email);
+    List<Product> findTop5ByOrderByIdDesc();
+    List<Product> findByCategory(String category);
+    List<Product> findByVendorId(Long vendorId);
 
     long countByApprovedTrue();
     long countByApprovedFalse();
-    List<Product> findTop5ByOrderByIdDesc();
-    List<Product> findByCategory(String category);
+
 }

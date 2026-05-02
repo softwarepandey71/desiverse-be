@@ -24,13 +24,11 @@ public class SecurityConfig {
     private final JwtFilter jwtFilter;
     private final CustomUserDetailsService customUserDetailsService;
 
-    // ✅ ADD THIS (missing tha)
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // ✅ AuthenticationManager
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
@@ -38,6 +36,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
         http
                 .csrf(csrf -> csrf.disable())
                 .userDetailsService(customUserDetailsService)
@@ -49,27 +48,21 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
 
                         .requestMatchers("/auth/**").permitAll()
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        // GET products → sab dekh sakte
+                        .requestMatchers("/api/wishlist/**").permitAll() // ✅ important
+                        .requestMatchers("/api/cart/**").permitAll()
+
                         .requestMatchers(HttpMethod.GET, "/products/**")
-                        .hasAnyRole("USER","VENDOR","ADMIN")
+                        .permitAll()
 
-                        // POST product → sirf vendor/admin
-                        .requestMatchers(HttpMethod.POST, "/products")
+                        .requestMatchers(HttpMethod.POST, "/products/**")
+
                         .hasAnyRole("VENDOR","ADMIN")
-
-                        // approve → admin only
-                        .requestMatchers("/products/approve/**")
-                        .hasRole("ADMIN")
-                        .requestMatchers("/orders/**").hasAnyRole("USER","ADMIN")
-
-                        .requestMatchers("/api/wishlist/**").permitAll() // ✅ allow wishlist
-                        .requestMatchers("/api/**").permitAll()
+                        .requestMatchers("/products/vendor")
+                        .hasRole("VENDOR")
 
                         .anyRequest().authenticated()
                 )
 
-                // 🔥 ADD JWT FILTER
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .cors(cors -> {});
 

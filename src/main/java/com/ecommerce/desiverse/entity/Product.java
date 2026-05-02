@@ -34,4 +34,6 @@ public class Product {
 
     // 🔥 Admin approval system
     private boolean approved;
+
+    private Long vendorId;
 }

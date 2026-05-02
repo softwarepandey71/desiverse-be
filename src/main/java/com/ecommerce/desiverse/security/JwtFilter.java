@@ -36,8 +36,6 @@ public class JwtFilter extends OncePerRequestFilter {
         try {
             if (authHeader != null && authHeader.startsWith("Bearer ")) {
                 token = authHeader.substring(7);
-
-                // ✅ FIX 1
                 email = jwtUtil.extractEmail(token);
             }
         } catch (Exception e) {
@@ -48,7 +46,6 @@ public class JwtFilter extends OncePerRequestFilter {
 
             UserDetails userDetails = userDetailsService.loadUserByUsername(email);
 
-            // ✅ FIX 2
             if (jwtUtil.validateToken(token, userDetails)) {
 
                 UsernamePasswordAuthenticationToken authToken =
@@ -69,9 +66,13 @@ public class JwtFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
+    // 🔥 IMPORTANT: Skip filter for public APIs
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getServletPath();
-        return path.startsWith("/auth");
+
+        return path.startsWith("/auth")
+                || path.startsWith("/api/wishlist")
+                || path.startsWith("/api/cart");   // ✅ ADD THIS
     }
 }
